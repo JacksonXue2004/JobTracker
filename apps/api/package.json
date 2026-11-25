@@ -1,0 +1,35 @@
+{
+  "name": "@tracker/api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc && concurrently -k \"tsc --watch --preserveWatchOutput\" \"node --watch dist/server.js\"",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.0.2",
+    "@tracker/shared": "*",
+    "cfb": "^1.2.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.2.0",
+    "express": "^5.1.0",
+    "file-type": "^21.3.4",
+    "he": "^2.0.0",
+    "html-to-text": "^10.0.1",
+    "mammoth": "^1.13.0",
+    "mongoose": "^8.19.0",
+    "pdf-parse": "^2.4.5",
+    "word-extractor": "^1.0.4"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.0",
+    "@types/express": "^5.0.0",
+    "@types/he": "^1.2.3",
+    "@types/html-to-text": "^9.0.4",
+    "@types/supertest": "^6.0.0",
+    "mongodb-memory-server-core": "^10.3.0",
+    "supertest": "^7.1.0"
+  }
+}

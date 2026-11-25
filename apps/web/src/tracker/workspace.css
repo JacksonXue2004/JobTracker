@@ -1,0 +1,40 @@
+.workspace { max-width: 1280px; margin: auto; }
+.workspace header { justify-content: space-between; gap: 20px; }
+.workspace header nav { margin: 0; padding: 0; border: 0; gap: 20px; }
+.workspace header nav a { text-decoration: none; padding: 7px 0; }
+.workspace header nav [aria-current] { border-bottom: 2px solid #345c43; font-weight: 650; }
+.workspace main { width: min(100%, 900px); margin: 36px auto; }
+.workspace fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.workspace h2 { font-family: Georgia, serif; font-weight: 500; font-size: 26px; }
+.workspace button { width: auto; }
+.workspace section { border-top: 1px solid #d9ded5; margin: 28px 0; padding-top: 8px; }
+.workspace form { max-width: 700px; }
+.workspace .pair, .metrics { display: grid; gap: 14px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.workspace .heading, .workspace .actions, .workspace .version { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.workspace .heading,.workspace .version { justify-content: space-between; }
+.workspace .heading { margin: 18px 0; }
+.workspace .heading h1 { margin: 0; overflow-wrap: anywhere; }
+.workspace select, .workspace textarea { font: inherit; padding: 10px; border: 1px solid #aab5a9; border-radius: 5px; background: white; max-width: 100%; }
+.workspace textarea { resize: vertical; }
+.workspace .secondary, .workspace .danger { color: #67392d; background: #f2eae3; }
+.workspace .link { display: inline; padding: 0; color: #28573d; background: none; text-decoration: underline; font-size: 14px; }
+.workspace .records { list-style: none; padding: 0; }
+.workspace .records li { border-top: 1px solid #d9ded5; }
+.workspace .records small { display: block; }
+.workspace .record { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 16px 4px; border: 0; background: transparent; color: inherit; gap: 10px; }
+.workspace .record:hover { background: #edf1e8; }
+.workspace .version { padding: 12px 0; }
+.workspace .record strong,.workspace .version strong { overflow-wrap: anywhere; }
+.workspace .badge { font-size: 13px; background: #e4ecdf; padding: 5px 9px; border-radius: 4px; }
+.workspace .jd { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.metrics { grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); }
+.metrics div { background: #edf1e8; padding: 16px; }
+.metrics strong { display: block; font-size: 30px; }
+.workspace table { border-collapse: collapse; width: 100%; }
+.workspace th,.workspace td { padding: 10px; text-align: left; border-bottom: 1px solid #d9ded5; }
+@media(max-width:680px) { .workspace header { align-items: flex-start; height: auto; padding: 16px 0; flex-direction: column; } .workspace header nav { gap: 12px; } .workspace .pair { grid-template-columns: 1fr; } .workspace main { margin: 18px 0; padding: 20px; } }
+
+.recommend-list { padding-left: 1.6rem; }
+.recommend-list li { padding: 16px 0; border-bottom: 1px solid #d9ded5; overflow-wrap: anywhere; }
+.recommend-list details { margin-bottom: 12px; }
+.workspace summary { cursor: pointer; padding: 6px 0; }

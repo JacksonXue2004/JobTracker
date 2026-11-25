@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Job Tracker",
+  "version": "0.1.0",
+  "description": "Save job descriptions to your Job Tracker account.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAphiCQhH8UsRZM1emoi/T7k59mW1fa+5X+mSnFKQKrMfg5Jfwg44dHOp4l7jOe52UL8h4c8YQj0Saycegmvlk34YO9hgfQwROCS4YeOepbPzpJ4T1rMI79JB5tuUYxrfoqS/L8dkH/l35DK17nagYwLCUuLcF3ILk/+dPbNQkTGuXLcUT8nvQ+HmlxofMl8h+WCsJtnCD8MhIlNqUrQ0Ri2wEZT9n6I/bF3o27VylbVK8v1ProBfmKt/plHfcQa/U1nH1RsfAvJpMU03g1OUCMaVLeKHzkXW7gu3KZlS2/SsY/sfuYpjAMqXXhc546I0OBj+IFJttSV8MT7mKV2ZdvwIDAQAB",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "identity"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Save job to Job Tracker"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  }
+}

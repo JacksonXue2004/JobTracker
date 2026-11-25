@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Job Tracker</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <strong>Job Tracker</strong
+      ><button id="disconnect" class="link" hidden>Disconnect</button>
+    </header>
+    <main>
+      <h1>Save a job</h1>
+      <p id="account"></p>
+      <p id="message" role="status" aria-live="polite"></p>
+      <button id="connect" hidden>Connect account</button
+      ><button id="capture" class="secondary" hidden>
+        Capture current page
+      </button>
+      <form id="editor" hidden>
+        <fieldset>
+          <label>Company<input id="company" required maxlength="200" /></label>
+          <label>Job title<input id="title" required maxlength="300" /></label>
+          <label>Description source<select id="mode"></select></label>
+          <label
+            >Job description<textarea
+              id="jd"
+              rows="8"
+              required
+              maxlength="200000"
+            ></textarea>
+          </label>
+          <p id="url"></p>
+          <p>
+            <a id="existing" target="_blank" rel="noreferrer" hidden
+              >View existing record</a
+            >
+          </p>
+          <button id="save">Save to applications</button>
+        </fieldset>
+      </form>
+      <a id="saved" target="_blank" rel="noreferrer" hidden
+        >Open saved application ↗</a
+      >
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

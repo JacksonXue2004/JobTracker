@@ -1,0 +1,28 @@
+{
+  "name": "job-tracker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "demo:seed": "npm run build -w @tracker/shared && npm run build -w @tracker/api && node --env-file-if-exists=apps/api/.env scripts/seed-demo.mjs",
+    "dev:db": "node scripts/dev-db.mjs",
+    "dev": "npm run build -w @tracker/shared && concurrently -k \"npm run dev -w @tracker/api\" \"npm run dev -w @tracker/web\"",
+    "build": "npm run build -w @tracker/shared && npm run build -w @tracker/api && npm run build -w @tracker/web && npm run build -w @tracker/extension",
+    "test": "npm run build -w @tracker/shared && node scripts/test.mjs",
+    "typecheck": "npm run build -w @tracker/shared && tsc -p apps/api/tsconfig.check.json && tsc -p apps/web && tsc -p apps/extension"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.2.1",
+    "mongodb-memory-server-core": "^10.3.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

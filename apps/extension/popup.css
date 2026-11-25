@@ -1,0 +1,88 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  width: 385px;
+  margin: 0;
+  background: #f6f5ef;
+  color: #20372b;
+  font:
+    14px/1.45 "Segoe UI",
+    sans-serif;
+}
+header {
+  padding: 14px 18px;
+  border-bottom: 1px solid #cad4c7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header strong {
+  font-size: 19px;
+}
+main {
+  padding: 16px 18px 20px;
+}
+h1 {
+  font:
+    32px Georgia,
+    serif;
+  margin: 0;
+}
+p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+label {
+  display: grid;
+  gap: 3px;
+  margin: 9px 0;
+  font-weight: 600;
+}
+input,
+textarea,
+select {
+  width: 100%;
+  font: inherit;
+  background: white;
+  border: 1px solid #aab5a9;
+  border-radius: 4px;
+  padding: 7px;
+}
+button {
+  font: inherit;
+  border: 0;
+  border-radius: 4px;
+  padding: 8px 12px;
+  background: #234b38;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+}
+a,
+.link {
+  color: #28573d;
+}
+.link {
+  background: transparent;
+  text-decoration: underline;
+}
+.secondary {
+  background: #dae5d6;
+  color: #244930;
+}
+#url,
+#account {
+  font-size: 12px;
+  color: #485d50;
+}
+[hidden] {
+  display: none !important;
+}

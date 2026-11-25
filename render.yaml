@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: job-tracker-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w @tracker/shared && npm run build -w @tracker/api
+    startCommand: npm run start -w @tracker/api
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false

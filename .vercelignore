@@ -1,0 +1,11 @@
+game-fake
+.cache
+.local
+.env
+.env.*
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+demo
+apps/extension/evaluation
