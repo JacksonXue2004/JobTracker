@@ -25,6 +25,17 @@ flowchart LR
 
 ## 云端部署
 
+当前演示站运行于 Vercel Hobby、Render Free 和 Atlas M0。[打开 Job Tracker](https://jobtracker-zeta-drab.vercel.app) · [API 健康检查](https://job-tracker-api-uqxc.onrender.com/healthz)
+
+生产网页由 Vercel CLI 从预构建产物发布。更新前端时，在已链接该 Vercel 项目的仓库根目录运行以下 PowerShell 命令。Render 后端已连接本仓库的 `main` 分支。
+
+```powershell
+npm run build
+$env:RENDER_API_ORIGIN = "https://job-tracker-api-uqxc.onrender.com"
+node scripts/vercel-output.mjs
+vercel deploy --prebuilt --prod
+```
+
 从仓库根目录部署。Atlas 个人项目选择 Free 集群，数据库用户仅授权读写 `job_tracker`，网络访问列表加入 Render 服务的出站 IP 范围。连接串须包含数据库名。
 
 在 Render 个人工作区从私有仓库创建 Blueprint，使用仓库中的 `render.yaml`。设置 `MONGODB_URI` 和 `WEB_ORIGIN`，后者使用 Vercel 生产站的完整 HTTPS 源。需要发送邮件时配置下节的三个 Gmail 变量。Render 的 `/healthz` 在 API 已连接 MongoDB 时返回 200。
