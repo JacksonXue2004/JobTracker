@@ -1,4 +1,4 @@
-import type { RequestHandler, ErrorRequestHandler } from "express";
+import type { RequestHandler, ErrorRequestHandler, Response } from "express";
 import { ApiError } from "../services/errors.js";
 import { digest } from "../services/auth.js";
 import { incrementLimit } from "../repositories/auth.js";
@@ -8,19 +8,26 @@ export const checkOrigin = (origin: string): RequestHandler => (req, _res, next)
   if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && req.get("origin") !== origin) throw new ApiError(403, "BAD_ORIGIN", "Request origin is not allowed.");
   next();
 };
-export const rateLimit: RequestHandler = async (req, res, next) => {
+// Counts one more request for a key in the current 15-minute window and refuses it past the maximum.
+async function charge(res: Response, key: string, max: number, emailKey?: string) {
   const windowMs = 15 * 60_000;
   const bucket = Math.floor(Date.now() / windowMs);
   const expiresAt = new Date((bucket + 1) * windowMs);
-  async function check(key: string, max: number, emailKey?: string) {
-    if (await incrementLimit(digest(bucket + ":" + key), expiresAt, emailKey) > max) {
-      res.set("Retry-After", String(Math.max(1, Math.ceil((expiresAt.getTime() - Date.now()) / 1000))));
-      throw new ApiError(429, "RATE_LIMITED", "Too many attempts. Please try again later.");
-    }
+  if (await incrementLimit(digest(bucket + ":" + key), expiresAt, emailKey) > max) {
+    res.set("Retry-After", String(Math.max(1, Math.ceil((expiresAt.getTime() - Date.now()) / 1000))));
+    throw new ApiError(429, "RATE_LIMITED", "Too many attempts. Please try again later.");
   }
-  await check("ip:" + req.ip, 100);
+}
+// req.ip is the visitor's address only when the app trusts the proxy in front of it (see createApp).
+export const rateLimit: RequestHandler = async (req, res, next) => {
+  await charge(res, "ip:" + req.ip, 100);
   const parsed = emailInput.safeParse({ email: req.body?.email });
-  if (parsed.success) await check(req.path + ":" + parsed.data.email, req.path === "/login" ? 12 : 5, digest(parsed.data.email));
+  if (parsed.success) await charge(res, req.path + ":" + parsed.data.email, req.path === "/login" ? 12 : 5, digest(parsed.data.email));
+  next();
+};
+// Caps how often one signed-in user may call an endpoint that does heavy work for them.
+export const userLimit = (name: string, max: number): RequestHandler => async (_req, res, next) => {
+  await charge(res, name + ":" + res.locals.account.id, max);
   next();
 };
 export const handleError: ErrorRequestHandler = (err, _req, res, _next) => {
