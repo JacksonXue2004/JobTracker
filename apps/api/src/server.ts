@@ -19,7 +19,13 @@ if (!topology.setName && topology.msg !== "isdbgrid") {
 await Promise.all([initIndexes(), initTracker(), initExtension(), initJobCache()]);
 const mailer = new GmailMailer({ clientId: process.env.GMAIL_CLIENT_ID, clientSecret: process.env.GMAIL_CLIENT_SECRET, refreshToken: process.env.GMAIL_REFRESH_TOKEN });
 const port = Number(process.env.PORT ?? 3001);
-const server = createApp(origin, mailer).listen(port, () => console.log("Job Tracker API listening on port", port));
+// In production the API is only reachable through Render's proxy (the web app adds Vercel's rewrite in
+// front), so the visitor's address comes from X-Forwarded-For. TRUST_PROXY overrides: true, false, a
+// hop count, or proxy addresses.
+const trustSetting = process.env.TRUST_PROXY ?? (process.env.NODE_ENV === "production" ? "true" : "false");
+const trustProxy = /^\d+$/.test(trustSetting) ? Number(trustSetting)
+  : trustSetting === "true" ? true : trustSetting === "false" ? false : trustSetting;
+const server = createApp(origin, mailer, { trustProxy }).listen(port, () => console.log("Job Tracker API listening on port", port));
 function close() { server.close(() => { void mongoose.disconnect(); }); }
 process.once("SIGTERM", close);
 process.once("SIGINT", close);
