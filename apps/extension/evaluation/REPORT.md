@@ -1,27 +1,27 @@
-# 阶段 3 · 岗位页面识别评估
+# Phase 3 · Job page extraction evaluation
 
-2026-11-24 采集。开发集共 6 张岗位页，留出集共 12 张，每家公司取 2 张。分集单位为公司；留出页面没有用于选择 DOM 规则或调整评分阈值。样本均为招聘系统托管的公开岗位页。
+Collected on 2026-11-24. The development set has 6 job pages and the held-out set has 12, two per company. The sets are split by company, and no held-out page was used to choose DOM rules or tune score thresholds. Every sample is a public job page hosted by an applicant tracking system.
 
-| 平台 | 开发集公司 | 留出集公司 | 公司正确 | 职位正确 | JD 达标 | 三项均通过 |
+| Platform | Development companies | Held-out companies | Company correct | Title correct | JD passes | All three pass |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| Greenhouse | Cloudflare | Discord、Figma | 4/4 | 4/4 | 4/4 | 4/4 |
-| Lever | Palantir Technologies | Spotify、Zoox | 4/4 | 4/4 | 3/4 | 3/4 |
-| Ashby | Linear | Notion、Ramp | 4/4 | 4/4 | 4/4 | 4/4 |
-| 合计 | 3 家 | 6 家 | 12/12 | 12/12 | 11/12 | 11/12 |
+| Greenhouse | Cloudflare | Discord, Figma | 4/4 | 4/4 | 4/4 | 4/4 |
+| Lever | Palantir Technologies | Spotify, Zoox | 4/4 | 4/4 | 3/4 | 3/4 |
+| Ashby | Linear | Notion, Ramp | 4/4 | 4/4 | 4/4 | 4/4 |
+| Total | 3 companies | 6 companies | 12/12 | 12/12 | 11/12 | 11/12 |
 
-## 方法与失败样本
+## Method and the failed sample
 
-每个压缩快照含原岗位 URL、平台、公司标签、岗位接口的标题和参考描述，以及用于浏览器回放的 HTML。保留页面结构、用于识别的 JSON-LD 和必要元数据，移除可执行页面脚本、表单和外部资源。正文词汇以样本内一致的占位符替换，避免在作品集中再发布整篇招聘文案。测试时浏览器拦截网络，在原域名上下文运行生产提取函数。
+Each compressed snapshot holds the original job URL, the platform, the company label, the title and reference description from the job's API, and the HTML used for browser replay. Page structure, the JSON-LD used for extraction and the necessary metadata are kept; executable page scripts, forms and external resources are removed. Words in the body text are replaced with placeholders that stay consistent within a sample, so the portfolio does not republish whole job postings. During a run the browser blocks the network and runs the production extraction function in the context of the original domain.
 
-公司名以招聘方标注为参考，职位以岗位接口为参考；比对前统一 Unicode、大小写和连续空白。JD 使用岗位接口的独立描述文本；Lever 合并开头、分段清单和补充描述。评分统计相邻词对的多重集合，匹配数除以提取词对数得到精确率，除以参考词对数得到召回率。两项均达到 95% 才算 JD 达标。这样可以发现丢失大段内容或混入导航文案；该指标不衡量排版一致性。
+The company is checked against the recruiter's label and the title against the job API, after normalizing Unicode, case and runs of whitespace. The JD reference is the standalone description text from the job API; for Lever it joins the opening, the section lists and the additional description. Scoring counts the multiset of adjacent word pairs: matches divided by extracted pairs give precision, and matches divided by reference pairs give recall. A JD passes only when both reach 95%. This catches missing sections and navigation text that slipped in; it does not measure formatting.
 
-Zoox 的第一张留出页识别对了公司和职位，JD 精确率为 58.5%，召回率为 77.2%。页面提取文本与独立参考内容有明显差异。插件仍提供整页、选区及手工修正。此次报告保留该失败。两个 Ashby 开发样本的召回率分别为 91.5% 和 91.1%，也低于阈值。
+On Zoox's first held-out page, the company and title were correct, but the JD reached only 58.5% precision and 77.2% recall: the text extracted from the page differs clearly from the standalone reference. The extension still offers the whole page, the selection and manual correction. This report keeps the failure. The two Ashby development samples had recall of 91.5% and 91.1%, also below the threshold.
 
-11/12 是这批静态快照的三字段通过率。实际用户免纠错率需要使用创建事件计算。公司定制域名、动态加载、招聘系统改版与不同语言均可能影响线上结果。
+11/12 is the rate at which all three fields pass on this batch of static snapshots. How often real users need no correction has to be computed from creation events. Custom company domains, dynamic loading, ATS redesigns and other languages can all change live results.
 
-## 复现
+## Reproducing
 
-在仓库根目录安装依赖，使用 Chrome for Testing 或将 `CHROME_BINARY` 指向本机兼容的 Chrome 可执行文件。例如在 Windows PowerShell 中执行：
+Install the dependencies at the repository root, and use Chrome for Testing or point `CHROME_BINARY` at a compatible local Chrome executable. For example, in Windows PowerShell:
 
 ```powershell
 $env:CHROME_BINARY = "C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -29,4 +29,4 @@ npm.cmd run evaluate -w @tracker/extension -- dev
 npm.cmd run evaluate -w @tracker/extension -- test
 ```
 
-每次运行均按样本输出三个字段的结果和 JD 精确率、召回率。浏览器启动后，样本回放完全使用本地文件。
+Each run prints, per sample, the result for the three fields and the JD precision and recall. Once the browser has started, replay uses only local files.
