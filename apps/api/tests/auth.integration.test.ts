@@ -7,17 +7,19 @@ import { createApp } from "../src/app.js";
 import { initIndexes, type Purpose } from "../src/repositories/auth.js";
 import { digest } from "../src/services/auth.js";
 import { ApiError } from "../src/services/errors.js";
+import type { Mailer } from "../src/services/mail.js";
 
 const origin = "http://localhost:5173";
 const inbox: { to: string; purpose: Purpose; token: string }[] = [];
 let deliveryFails = false;
-const app = createApp(origin, { async send(to, purpose, link) {
+const mailer: Mailer = { async send(to, purpose, link) {
   if (deliveryFails) throw new ApiError(503, "MAIL_UNAVAILABLE", "Delivery unavailable.");
   const url = new URL(link);
   expect(url.origin).toBe(origin);
   expect(url.search).toBe("");
   inbox.push({ to, purpose, token: new URLSearchParams(url.hash.slice(1)).get("token")! });
-} });
+} };
+const app = createApp(origin, mailer);
 const email = "first@example.com";
 const password = "Portfolio password 1!";
 const newPassword = "Updated password 2!";
@@ -65,9 +67,12 @@ describe("Account lifecycle", () => {
     await login();
     await post("login", { email, password: newPassword }).expect(401);
   });
-  it("recovers from undelivered mail, rejects expired and superseded verification links", async () => {
+  it("answers undelivered mail like delivered mail, recovers, rejects expired and superseded links", async () => {
+    await registerVerified("taken@example.com");
     deliveryFails = true;
-    await post("register", { email, password }).expect(503);
+    const fresh = await post("register", { email, password }).expect(202);
+    const taken = await post("register", { email: "taken@example.com", password }).expect(202);
+    expect(fresh.text).toBe(taken.text);
     deliveryFails = false;
     await post("resend-verification", { email }).expect(202);
     const first = latest();
@@ -125,5 +130,28 @@ describe("Account lifecycle", () => {
     for (let i = 0; i < 5; i++) await post("forgot-password", { email }).expect(202);
     const limited = await post("forgot-password", { email }).expect(429);
     expect(Number(limited.get("Retry-After"))).toBeGreaterThan(0);
+  });
+  it("refuses sign-up while mail delivery is not set up, the same way for taken and new addresses", async () => {
+    await registerVerified();
+    const unconfigured = createApp(origin, { configured: false, async send() { throw new Error("no delivery"); } });
+    const register = (to: string) => request(unconfigured).post("/api/auth/register").set("Origin", origin).send({ email: to, password });
+    const taken = await register(email).expect(503);
+    const fresh = await register("new@example.com").expect(503);
+    expect(fresh.body).toEqual(taken.body);
+    expect(await collection("users").countDocuments({ email: "new@example.com" })).toBe(0);
+  });
+  // Behind Render's proxy every request comes from the proxy's address; only a trusted proxy's
+  // X-Forwarded-For tells visitors apart.
+  const forgotFrom = (target: typeof app, ip: string, n: number) => request(target).post("/api/auth/forgot-password")
+    .set("Origin", origin).set("X-Forwarded-For", ip).send({ email: `visitor${n}@example.com` });
+  it("counts each visitor separately behind a trusted proxy", async () => {
+    const proxied = createApp(origin, mailer, { trustProxy: true });
+    for (let i = 0; i < 100; i++) await forgotFrom(proxied, "203.0.113.10", i).expect(202);
+    await forgotFrom(proxied, "203.0.113.10", 100).expect(429);
+    await forgotFrom(proxied, "198.51.100.20", 101).expect(202);
+  });
+  it("without a trusted proxy, all forwarded visitors share one counter", async () => {
+    for (let i = 0; i < 100; i++) await forgotFrom(app, "203.0.113.10", i).expect(202);
+    await forgotFrom(app, "198.51.100.20", 100).expect(429);
   });
 });

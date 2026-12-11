@@ -299,3 +299,21 @@ it("binds preview, consent, fixed candidates and immutable recommendation saves 
   } finally {vi.unstubAllGlobals();vi.unstubAllEnvs();}
 });
 
+it("caps recommendation runs per user without affecting other users", async () => {
+  const a = await client(), b = await client("other@example.com");
+  for (let i = 0; i < 20; i++) await a.post("recommendations/run", {}).expect(400);
+  const limited = await a.post("recommendations/run", {}).expect(429);
+  expect(Number(limited.get("Retry-After"))).toBeGreaterThan(0);
+  await b.post("recommendations/run", {}).expect(400);
+});
+it("lists a user's applications newest first straight from an index", async () => {
+  const a = await client();
+  for (const title of ["First", "Second", "Third"]) await a.save(title).expect(201);
+  expect((await a.get("applications").expect(200)).body.map((job: { title: string }) => job.title)).toEqual(["Third", "Second", "First"]);
+  // The plan's index bounds hold sentinel bytes that are not UTF-8, so skip that check when decoding.
+  const plan = await tables().jobs.find({ owner: a.owner }, { enableUtf8Validation: false })
+    .sort({ createdAt: -1 }).explain("queryPlanner");
+  const winning = JSON.stringify(plan.queryPlanner.winningPlan);
+  expect(winning).toContain("owner_1_createdAt_-1");
+  expect(winning).not.toMatch(/"stage":"SORT"/);
+});
