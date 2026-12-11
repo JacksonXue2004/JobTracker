@@ -2,7 +2,7 @@ import { randomBytes, createHash } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import type { Account, Credentials } from "@tracker/shared";
 import * as repo from "../repositories/auth.js";
-import type { Mailer } from "./mail.js";
+import { mailUnavailable, type Mailer } from "./mail.js";
 import { ApiError, invalidLink } from "./errors.js";
 
 export const sessionAge = 7 * 24 * 3600_000;
@@ -22,8 +22,15 @@ export class AuthService {
     return this.mailer.send(email, purpose, this.origin + path + "#token=" + token);
   }
   async register({ email, password }: Credentials) {
+    // With no mail delivery set up nobody could verify, so refuse before storing anything.
+    if (this.mailer.configured === false) throw mailUnavailable();
     const { token, challenge } = issue("verification");
-    if (await repo.createUser(email, await hashPassword(password), challenge)) await this.send(email, "verification", token);
+    if (await repo.createUser(email, await hashPassword(password), challenge)) {
+      // A failed send is answered like a sent one, as in requestLink: a 503 only for new addresses would
+      // tell a caller which addresses already have accounts. The user can ask for a new link.
+      try { await this.send(email, "verification", token); }
+      catch { console.error("Account email delivery failed:", "verification"); }
+    }
   }
   async requestLink(email: string, purpose: repo.Purpose) {
     const { token, challenge } = issue(purpose);

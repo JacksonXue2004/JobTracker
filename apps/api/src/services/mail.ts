@@ -1,12 +1,21 @@
 import type { Purpose } from "../repositories/auth.js";
 import { ApiError } from "./errors.js";
 
-export interface Mailer { send(to: string, purpose: Purpose, link: string): Promise<void> }
+export interface Mailer {
+  send(to: string, purpose: Purpose, link: string): Promise<void>;
+  /** False when no delivery is set up at all, so every send would fail. */
+  readonly configured?: boolean;
+}
+export const mailUnavailable = () => new ApiError(503, "MAIL_UNAVAILABLE", "Email delivery is temporarily unavailable. Please try again later.");
 export class GmailMailer implements Mailer {
   constructor(private readonly credentials: { clientId?: string; clientSecret?: string; refreshToken?: string }) {}
+  get configured() {
+    const { clientId, clientSecret, refreshToken } = this.credentials;
+    return Boolean(clientId && clientSecret && refreshToken);
+  }
   async send(to: string, purpose: Purpose, link: string) {
     const { clientId, clientSecret, refreshToken } = this.credentials;
-    const failure = new ApiError(503, "MAIL_UNAVAILABLE", "Email delivery is temporarily unavailable. Please try again later.");
+    const failure = mailUnavailable();
     if (!clientId || !clientSecret || !refreshToken) throw failure;
     try {
       const response = await fetch("https://oauth2.googleapis.com/token", {
