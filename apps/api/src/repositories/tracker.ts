@@ -27,6 +27,9 @@ export async function initTracker() {
   const t = tables();
   await Promise.all([
     t.jobs.createIndex({ owner: 1, fingerprint: 1 }), t.groups.createIndex({ owner: 1 }),
+    // The job list sorts newest first, and the stats only count by status, so neither has to load whole
+    // applications (each can carry a JD of up to 200,000 characters).
+    t.jobs.createIndex({ owner: 1, createdAt: -1 }), t.jobs.createIndex({ owner: 1, status: 1, rejectedAtStage: 1 }),
     t.versions.createIndex({ owner: 1, groupId: 1, number: 1 }, { unique: true }),
     t.receipts.createIndex({ owner: 1, requestId: 1 }, { unique: true }), t.events.createIndex({ owner: 1, at: 1 }),
     t.files.createIndex({ "metadata.owner": 1, "metadata.sha256": 1 }, { unique: true }),

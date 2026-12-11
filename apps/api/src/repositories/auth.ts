@@ -20,7 +20,8 @@ const Session = model("Session", new Schema({
   expiresAt: { type: Date, required: true, expires: 0 }
 }));
 const Limit = model("AuthLimit", new Schema({
-  _id: String, emailKey: String, count: { type: Number, required: true }, expiresAt: { type: Date, expires: 0 }
+  // emailKey is indexed for account deletion, which removes the counters tied to the account's email.
+  _id: String, emailKey: { type: String, index: true }, count: { type: Number, required: true }, expiresAt: { type: Date, expires: 0 }
 }));
 export async function initIndexes() { await Promise.all([User.init(), Session.init(), Limit.init()]); }
 function duplicate(error: unknown) { return error instanceof Error && "code" in error && error.code === 11000; }
